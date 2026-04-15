@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Equipamentos por Líder</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:#f3f4f6;
+      color:#111827;
+    }
+    .wrap{
+      max-width:720px;
+      margin:0 auto;
+      padding:10px;
+    }
+    .card{
+      background:#fff;
+      border:1px solid #dbe1ea;
+      border-radius:14px;
+      padding:12px;
+      margin-bottom:12px;
+    }
+    h1,h2,h3{margin:0 0 10px}
+    .sub{color:#6b7280;font-size:14px;margin-bottom:12px}
+    .grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+    .row{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:8px;
+      margin-bottom:10px;
+    }
+    input, button, select{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #cfd8e3;
+      border-radius:10px;
+      font-size:14px;
+    }
+    button{
+      cursor:pointer;
+      font-weight:700;
+    }
+    .btn{
+      background:#2563eb;
+      color:#fff;
+      border:none;
+    }
+    .btn-soft{
+      background:#eef4ff;
+      color:#1d4ed8;
+    }
+    .btn-danger{
+      background:#fff1f2;
+      color:#b91c1c;
+      border:1px solid #fecdd3;
+    }
+    .list{
+      border:1px solid #dbe1ea;
+      border-radius:12px;
+      overflow:hidden;
+      background:#fff;
+      max-height:520px;
+      overflow:auto;
+    }
+    .item{
+      padding:12px;
+      border-bottom:1px solid #eef2f7;
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      gap:10px;
+    }
+    .item:last-child{border-bottom:none}
+    .item-left{
+      flex:1;
+      min-width:220px;
+    }
+    .muted{
+      color:#6b7280;
+      font-size:13px;
+      margin-top:4px;
+    }
+    .actions{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:8px;
+      width:100%;
+    }
+    .small-btn{
+      width:100%;
+      padding:10px 8px;
+      font-size:13px;
+    }
+    .tag{
+      display:inline-block;
+      padding:4px 8px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      background:#dcfce7;
+      color:#166534;
+      margin-left:8px;
+    }
+    .tag.busy{
+      background:#dbeafe;
+      color:#1d4ed8;
+    }
+    .section-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:10px;
+      flex-wrap:wrap;
+    }
+    .toolbar{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .history-table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+    }
+    .history-table th,.history-table td{
+      border-bottom:1px solid #eef2f7;
+      padding:10px;
+      text-align:left;
+      vertical-align:top;
+    }
+    .history-table th{
+      background:#f8fafc;
+      position:sticky;
+      top:0;
+    }
+    .table-wrap{
+      overflow:auto;
+      border:1px solid #dbe1ea;
+      border-radius:12px;
+    }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:14px;
+      z-index:999;
+    }
+    .modal.show{display:flex}
+    .modal-box{
+      width:min(520px,100%);
+      background:#fff;
+      border-radius:16px;
+      padding:18px;
+      box-shadow:0 10px 35px rgba(0,0,0,.18);
+    }
+    .modal-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .equip-list-modal{
+      max-height:360px;
+      overflow:auto;
+      border:1px solid #dbe1ea;
+      border-radius:12px;
+      margin-top:12px;
+    }
+    .equip-option{
+      padding:12px;
+      border-bottom:1px solid #eef2f7;
+      cursor:pointer;
+    }
+    .equip-option:hover{background:#f8fbff}
+    .equip-option:last-child{border-bottom:none}
+    .top-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    .history-table{
+      min-width:700px;
+    }
+
+    .table-wrap{
+      -webkit-overflow-scrolling:touch;
+    }
+
+    @media (max-width: 760px){
+      body{
+        font-size:14px;
+      }
+      h1{
+        font-size:24px;
+        line-height:1.2;
+      }
+      h2{
+        font-size:20px;
+        line-height:1.2;
+      }
+      h3{
+        font-size:17px;
+        line-height:1.2;
+      }
+      .grid, .toolbar, .top-actions, .modal-actions{grid-template-columns:1fr}
+      .row{grid-template-columns:1fr}
+      .actions{
+        grid-template-columns:1fr;
+      }
+      .item-left{
+        min-width:unset;
+      }
+      input, button, select{
+        min-height:44px;
+        font-size:16px;
+      }
+      .modal-box{
+        width:100%;
+        padding:14px;
+        border-radius:14px;
+      }
+      .equip-list-modal{
+        max-height:50vh;
+      }
+      .list{
+        max-height:320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Controle de Equipamentos por Líder</h1>
+      <div class="sub">Clique no líder e escolha se quer ver equipamentos leves ou pesados. Também é possível cadastrar e remover líderes e equipamentos.</div>
+      <div class="sub">Versão adaptada para celular: botões maiores, blocos empilhados, opção de salvar dados e carregar dados depois.</div>
+
+      <div class="top-actions">
+        <button class="btn-soft" onclick="exportarHistoricoExcel()">Exportar histórico Excel</button>
+        <button class="btn-soft" onclick="salvarDados()">Salvar dados</button>
+        <button class="btn-soft" onclick="document.getElementById('inputImportarDados').click()">Carregar dados</button>
+        <button class="btn-danger" onclick="limparTudo()">Limpar tudo</button>
+      </div>
+      <input type="file" id="inputImportarDados" accept=".json" style="display:none" onchange="carregarDados(event)">
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="section-title">
+          <h2>Líderes / Encarregados</h2>
+        </div>
+        <div class="row">
+          <input id="novoLider" placeholder="Digite o nome do líder ou encarregado">
+          <button class="btn" onclick="adicionarLider()">Adicionar</button>
+        </div>
+        <div id="listaLideres" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Cadastro de Equipamentos</h2>
+        <div class="sub">Cadastre ou remova os equipamentos leves e pesados.</div>
+
+        <h3>Equipamento Leve</h3>
+        <div class="row">
+          <input id="novoLeve" placeholder="Ex.: MANGOTE N° 1206">
+          <button class="btn" onclick="adicionarEquipamento('leve')">Adicionar</button>
+        </div>
+        <div id="listaLevesCadastro" class="list" style="max-height:180px;"></div>
+
+        <div style="height:12px"></div>
+
+        <h3>Equipamento Pesado</h3>
+        <div class="row">
+          <input id="novoPesado" placeholder="Ex.: RETRO ESCAVADEIRA 01">
+          <button class="btn" onclick="adicionarEquipamento('pesado')">Adicionar</button>
+        </div>
+        <div id="listaPesadosCadastro" class="list" style="max-height:180px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Histórico</h2>
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Líder</th>
+              <th>Tipo</th>
+              <th>Equipamento</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="historicoBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalEscolha">
+    <div class="modal-box">
+      <h2 id="tituloModal">Escolher tipo</h2>
+      <div class="sub">Selecione o tipo de equipamento para o líder escolhido.</div>
+      <div class="modal-actions">
+        <button class="btn" onclick="abrirListaEquipamentos('leve')">Equipamento Leve</button>
+        <button class="btn-soft" onclick="abrirListaEquipamentos('pesado')">Equipamento Pesado</button>
+      </div>
+      <div class="top-actions">
+        <button class="btn-danger" onclick="fecharModal('modalEscolha')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalEquipamentos">
+    <div class="modal-box">
+      <h2 id="tituloListaEquip">Equipamentos</h2>
+      <div class="sub">Clique no equipamento para atribuir ao líder. Se já estiver com alguém, ele não poderá ser usado.</div>
+      <div class="equip-list-modal" id="listaEquipamentosModal"></div>
+      <div class="top-actions">
+        <button class="btn-soft" onclick="voltarEscolha()">Voltar</button>
+        <button class="btn-danger" onclick="fecharModal('modalEquipamentos')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const dadosPadrao = {
+  lideres: ["LÍDER 01", "LÍDER 02"],
+  equipamentosLeves: [
+    "COMPACTADOR DE SOLO N° 0770",
+    "COMPACTADOR DE SOLO N° 1600",
+    "COMPACTADOR DE SOLO N° 2157",
+    "COMPACTADOR DE SOLO N° 3060",
+    "COMPACTADOR DE SOLO N° 3160",
+    "GERADOR N° 1552",
+    "MANGOTE N° 1206",
+    "MANGOTE N° 1226",
+    "MANGOTE N° 1286",
+    "MANGOTE N° 136",
+    "MANGOTE N° 1481",
+    "MANGOTE N° 1809",
+    "MANGOTE N° 1819",
+    "MANGOTE N° 1920",
+    "MANGOTE N° 3696",
+    "MANGOTE N° 3861",
+    "MANGOTE N° 3864",
+    "MANGOTE N° 3874",
+    "MARTELETE N° 0398",
+    "MOTOR VIBRADOR N° 1206",
+    "MOTOR VIBRADOR N° 1247",
+    "MOTOR VIBRADOR N° 1256",
+    "MOTOR VIBRADOR N° 1259",
+    "MOTOR VIBRADOR N° 1911",
+    "MOTOR VIBRADOR N° 3399",
+    "MOTOR VIBRADOR N° 3893",
+    "MOTOR VIBRADOR N° 3899",
+    "PLACA VIBRATORIA N° 0721",
+    "PLACA VIBRATORIA N° 1837",
+    "PLACA VIBRATORIA N° 3398",
+    "SERRA CLIPPER N° 0134",
+    "SERRA CLIPPER N° 0637",
+    "SERRA CLIPPER N° 2359",
+    "SERRA CLIPPER N° 3560",
+    "SERRA CLIPPER N° 3567",
+    "SERRA CLIPPER N° 3650"
+  ],
+  equipamentosPesados: [
+    "RETRO ESCAVADEIRA 01",
+    "RETRO ESCAVADEIRA 02",
+    "CAÇAMBA 01",
+    "CAÇAMBA 02"
+  ],
+  atribuicoes: {},
+  historico: []
+};
+
+let state = JSON.parse(localStorage.getItem("controleLiderEquipamentosPopup")) || dadosPadrao;
+let liderAtual = "";
+let tipoAtual = "";
+
+function salvar(){
+  localStorage.setItem("controleLiderEquipamentosPopup", JSON.stringify(state));
+}
+
+function horaAtual(){
+  const d = new Date();
+  return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR");
+}
+
+function contarPorLider(nome){
+  return Object.values(state.atribuicoes).filter(v => v.lider === nome).length;
+}
+
+function renderLideres(){
+  const box = document.getElementById("listaLideres");
+  box.innerHTML = "";
+  state.lideres.forEach((lider, idx) => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+      <div class="item-left">
+        <strong>${lider}</strong>
+        <div class="muted">${contarPorLider(lider)} equipamento(s) com esse líder</div>
+      </div>
+      <div class="actions">
+        <button class="small-btn btn" onclick="abrirEscolha('${escapeAspas(lider)}')">Abrir</button>
+        <button class="small-btn btn-soft" onclick="verEquipamentosDoLider('${escapeAspas(lider)}')">Ver itens</button>
+        <button class="small-btn btn-danger" onclick="removerLider(${idx})">Remover</button>
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function renderCadastros(){
+  const leves = document.getElementById("listaLevesCadastro");
+  leves.innerHTML = "";
+  state.equipamentosLeves.forEach((eq, idx) => {
+    const ocupado = state.atribuicoes["leve|" + eq];
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+      <div class="item-left">
+        <strong>${eq}</strong>
+        <span class="tag ${ocupado ? 'busy' : ''}">${ocupado ? 'Com ' + ocupado.lider : 'Livre'}</span>
+      </div>
+      <div class="actions">
+        <button class="small-btn btn-danger" onclick="removerEquipamento('leve', ${idx})">Remover</button>
+      </div>
+    `;
+    leves.appendChild(div);
+  });
+
+  const pesados = document.getElementById("listaPesadosCadastro");
+  pesados.innerHTML = "";
+  state.equipamentosPesados.forEach((eq, idx) => {
+    const ocupado = state.atribuicoes["pesado|" + eq];
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+      <div class="item-left">
+        <strong>${eq}</strong>
+        <span class="tag ${ocupado ? 'busy' : ''}">${ocupado ? 'Com ' + ocupado.lider : 'Livre'}</span>
+      </div>
+      <div class="actions">
+        <button class="small-btn btn-danger" onclick="removerEquipamento('pesado', ${idx})">Remover</button>
+      </div>
+    `;
+    pesados.appendChild(div);
+  });
+}
+
+function renderHistorico(){
+  const body = document.getElementById("historicoBody");
+  body.innerHTML = "";
+  [...state.historico].reverse().forEach(item => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${item.data}</td>
+      <td>${item.lider}</td>
+      <td>${item.tipo}</td>
+      <td>${item.equipamento}</td>
+      <td>${item.acao}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+function renderTudo(){
+  renderLideres();
+  renderCadastros();
+  renderHistorico();
+}
+
+function adicionarLider(){
+  const input = document.getElementById("novoLider");
+  const nome = input.value.trim();
+  if(!nome) return alert("Digite o nome do líder.");
+  if(state.lideres.includes(nome)) return alert("Esse líder já existe.");
+  state.lideres.push(nome);
+  input.value = "";
+  salvar();
+  renderTudo();
+}
+
+function removerLider(idx){
+  const nome = state.lideres[idx];
+  const usando = Object.values(state.atribuicoes).some(v => v.lider === nome);
+  if(usando){
+    const ok = confirm("Esse líder ainda está com equipamento. Deseja remover e devolver os equipamentos dele?");
+    if(!ok) return;
+    Object.keys(state.atribuicoes).forEach(chave => {
+      if(state.atribuicoes[chave].lider === nome){
+        const info = state.atribuicoes[chave];
+        state.historico.push({
+          data: horaAtual(),
+          lider: nome,
+          tipo: info.tipo === 'leve' ? 'Leve' : 'Pesado',
+          equipamento: info.equipamento,
+          acao: 'Devolvido automaticamente ao remover líder'
+        });
+        delete state.atribuicoes[chave];
+      }
+    });
+  }
+  state.lideres.splice(idx, 1);
+  salvar();
+  renderTudo();
+}
+
+function adicionarEquipamento(tipo){
+  const input = document.getElementById(tipo === "leve" ? "novoLeve" : "novoPesado");
+  const nome = input.value.trim();
+  if(!nome) return alert("Digite o nome do equipamento.");
+  const lista = tipo === "leve" ? state.equipamentosLeves : state.equipamentosPesados;
+  if(lista.includes(nome)) return alert("Esse equipamento já existe.");
+  lista.push(nome);
+  input.value = "";
+  salvar();
+  renderTudo();
+}
+
+function removerEquipamento(tipo, idx){
+  const lista = tipo === "leve" ? state.equipamentosLeves : state.equipamentosPesados;
+  const nome = lista[idx];
+  const chave = tipo + "|" + nome;
+
+  if(state.atribuicoes[chave]){
+    const ok = confirm("Esse equipamento está atribuído. Deseja remover e devolver mesmo assim?");
+    if(!ok) return;
+    state.historico.push({
+      data: horaAtual(),
+      lider: state.atribuicoes[chave].lider,
+      tipo: tipo === 'leve' ? 'Leve' : 'Pesado',
+      equipamento: nome,
+      acao: 'Removido do cadastro e devolvido'
+    });
+    delete state.atribuicoes[chave];
+  }
+
+  lista.splice(idx, 1);
+  salvar();
+  renderTudo();
+}
+
+function abrirEscolha(lider){
+  liderAtual = lider;
+  document.getElementById("tituloModal").innerText = "Líder selecionado: " + lider;
+  mostrarModal("modalEscolha");
+}
+
+function abrirListaEquipamentos(tipo){
+  tipoAtual = tipo;
+  fecharModal("modalEscolha");
+  document.getElementById("tituloListaEquip").innerText = tipo === "leve" ? "Equipamentos Leves" : "Equipamentos Pesados";
+  const box = document.getElementById("listaEquipamentosModal");
+  box.innerHTML = "";
+
+  const lista = tipo === "leve" ? state.equipamentosLeves : state.equipamentosPesados;
+  const disponiveis = lista.filter(eq => !state.atribuicoes[tipo + "|" + eq]);
+
+  if(disponiveis.length === 0){
+    box.innerHTML = `<div class="equip-option"><strong>Nenhum equipamento disponível</strong><div class="muted">Todos os equipamentos desse tipo já foram atribuídos.</div></div>`;
+    mostrarModal("modalEquipamentos");
+    return;
+  }
+
+  disponiveis.forEach(eq => {
+    const chave = tipo + "|" + eq;
+    const div = document.createElement("div");
+    div.className = "equip-option";
+    div.innerHTML = `
+      <strong>${eq}</strong>
+      <div class="muted">Livre</div>
+    `;
+
+    div.onclick = () => {
+      state.atribuicoes[chave] = {
+        lider: liderAtual,
+        tipo: tipo,
+        equipamento: eq
+      };
+
+      state.historico.push({
+        data: horaAtual(),
+        lider: liderAtual,
+        tipo: tipo === 'leve' ? 'Leve' : 'Pesado',
+        equipamento: eq,
+        acao: 'Atribuído'
+      });
+
+      salvar();
+      renderTudo();
+      fecharModal("modalEquipamentos");
+    };
+
+    box.appendChild(div);
+  });
+
+  mostrarModal("modalEquipamentos");
+}
+
+function voltarEscolha(){
+  fecharModal("modalEquipamentos");
+  mostrarModal("modalEscolha");
+}
+
+function verEquipamentosDoLider(lider){
+  const itens = Object.values(state.atribuicoes).filter(v => v.lider === lider);
+  if(itens.length === 0){
+    alert(lider + " não possui equipamentos.");
+    return;
+  }
+
+  let texto = "Equipamentos com " + lider + ":\n\n";
+  itens.forEach((item, i) => {
+    texto += (i+1) + ". " + item.equipamento + " - " + (item.tipo === "leve" ? "Leve" : "Pesado") + "\n";
+  });
+  texto += "\nPara devolver algum item, clique em OK.";
+  const ok = confirm(texto);
+  if(ok){
+    const nome = prompt("Digite o nome EXATO do equipamento que deseja devolver:");
+    if(!nome) return;
+    const chave = Object.keys(state.atribuicoes).find(ch => state.atribuicoes[ch].lider === lider && state.atribuicoes[ch].equipamento === nome);
+    if(!chave) return alert("Equipamento não encontrado para esse líder.");
+    const info = state.atribuicoes[chave];
+    delete state.atribuicoes[chave];
+    state.historico.push({
+      data: horaAtual(),
+      lider: lider,
+      tipo: info.tipo === 'leve' ? 'Leve' : 'Pesado',
+      equipamento: info.equipamento,
+      acao: 'Devolvido manualmente'
+    });
+    salvar();
+    renderTudo();
+  }
+}
+
+function salvarDados(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "dados_controle_lider_equipamentos.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function carregarDados(event){
+  const file = event.target.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const dados = JSON.parse(e.target.result);
+
+      if(
+        !dados ||
+        !Array.isArray(dados.lideres) ||
+        !Array.isArray(dados.equipamentosLeves) ||
+        !Array.isArray(dados.equipamentosPesados) ||
+        typeof dados.atribuicoes !== "object" ||
+        !Array.isArray(dados.historico)
+      ){
+        alert("Arquivo inválido.");
+        return;
+      }
+
+      state = dados;
+      salvar();
+      renderTudo();
+      alert("Dados carregados com sucesso.");
+    }catch(err){
+      alert("Não foi possível carregar esse arquivo.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+function exportarHistoricoExcel(){
+  if(!state.historico || state.historico.length === 0){
+    alert("Não há histórico para exportar.");
+    return;
+  }
+
+  let csv = "\uFEFFData;Líder;Tipo;Equipamento;Ação\n";
+
+  state.historico.forEach(item => {
+    const linha = [
+      item.data || "",
+      item.lider || "",
+      item.tipo || "",
+      item.equipamento || "",
+      item.acao || ""
+    ].map(valor => `"${String(valor).replace(/"/g, '""')}"`).join(";");
+
+    csv += linha + "\n";
+  });
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "historico_equipamentos.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function limparTudo(){
+  const ok = confirm("Deseja apagar todos os dados?");
+  if(!ok) return;
+  localStorage.removeItem("controleLiderEquipamentosPopup");
+  state = JSON.parse(JSON.stringify(dadosPadrao));
+  salvar();
+  renderTudo();
+}
+
+function mostrarModal(id){
+  document.getElementById(id).classList.add("show");
+}
+function fecharModal(id){
+  document.getElementById(id).classList.remove("show");
+}
+
+function escapeAspas(txt){
+  return txt.replaceAll("'", "\\'");
+}
+
+window.onclick = function(e){
+  if(e.target.id === "modalEscolha") fecharModal("modalEscolha");
+  if(e.target.id === "modalEquipamentos") fecharModal("modalEquipamentos");
+}
+
+renderTudo();
+</script>
+</body>
+</html>
